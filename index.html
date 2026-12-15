@@ -574,7 +574,7 @@
         <div class="boot-log" role="status">
           <p><span class="log-info">$</span> curl -X GET https://mina-de-datos-404/regalo</p>
           <p class="log-err">[ERROR] Descarga fallida: activo bloqueado por falta de café.</p>
-          <p class="log-warn">[PISTA] El 8vo enano despistado dejó la solución en el código fuente.</p>
+          <p class="log-warn">[PISTA] El enano cafetero (Ali) dejó la solución en el código fuente.</p>
           <p><span class="log-info">$</span> cat OperacionCafe.java<span class="cursor" aria-hidden="true"></span></p>
         </div>
 
@@ -588,13 +588,13 @@
   <span class="kw">public static void</span> main(<span class="tp">String</span>[] args) {
     <span class="tp">String</span>[] enanos = {
       <span class="str">"Sabio"</span>, <span class="str">"Gruñón"</span>, <span class="str">"Feliz"</span>, <span class="str">"Dormilón"</span>,
-      <span class="str">"Tímido"</span>, <span class="str">"Mocoso"</span>, <span class="str">"Tontín"</span>
+      <span class="str">"Tímido"</span>, <span class="str">"Mocoso"</span>, <span class="str">"Ali"</span>
     };
 <span id="coffeeLine" class="highlight-line">    <span class="kw">int</span> tazasDeCafe = <span id="coffeeVar" class="num">0</span>; <span class="cm">// &lt;-- BUG: necesita mínimo 3</span></span>
     <span class="kw">boolean</span> cantandoEnLaOficina = <span class="kw">true</span>;
 
 <span id="ifLine" class="highlight-line">    <span class="kw">if</span> (tazasDeCafe &gt;= 3 &amp;&amp; cantandoEnLaOficina) {</span>
-      <span class="tp">String</span> elegido = enanos[6];
+      <span class="tp">String</span> elegido = enanos[6]; <span class="cm">// ¡El enano cafetero!</span>
       <span class="tp">System</span>.out.println(<span class="str">"¡Daniel, Daniel, vamos a tomar café!"</span>);
       recuperarActivo(<span class="str">"recompensa_final.webp"</span>);
     } <span class="kw">else</span> {
@@ -630,9 +630,9 @@
 
         <section id="rewardSection" class="reward-section" aria-live="polite">
           <div class="reward-badge">✓ HTTP 200 OK :: ACTIVO RECUPERADO</div>
-          <h1 class="reward-title">¡Compilación exitosa! 🎉</h1>
+          <h1 class="reward-title">¡Compilación exitosa, Ali! 🎉</h1>
           <p class="reward-quote">
-            Alerta: Tontín dice: "¡Daniel, Daniel, vamos a tomar café!" ☕🎶
+            Alerta: Ali dice: "¡Daniel, Daniel, vamos a tomar café!" ☕🎶
           </p>
 
           <div class="reward-img-wrap">
@@ -881,7 +881,7 @@
 
     const cupMessages = [
       "> Depura la variable tazasDeCafe para desbloquear la compilación...",
-      "> [1/3] Primera taza servida... todavía anda medio dormido buscando dónde dejó el vaso.",
+      "> [1/3] Primera taza servida... todavía cargando baterías para arrancar la mañana.",
       "> [2/3] Segunda taza... ya empezó a cantar canciones de Blancanieves por los pasillos. ¡Una más!",
       "> [3/3] ¡Nivel óptimo de cafeína alcanzado! Ya puedes ejecutar OperacionCafe."
     ];
@@ -927,7 +927,7 @@
       const steps = [
         { text: "$ javac OperacionCafe.java", cls: "log-info", delay: 100 },
         { text: "$ java OperacionCafe", cls: "log-info", delay: 450 },
-        { text: "> Alerta: Tontín dice: '¡Daniel, Daniel, vamos a tomar café!'", cls: "log-warn", delay: 850 },
+        { text: "> Alerta: Ali dice: '¡Daniel, Daniel, vamos a tomar café!'", cls: "log-warn", delay: 850 },
         { text: "> Módulo CajaRegistradora: *KA-CHING!* 💵🔔 [100% OK]", cls: "log-ok", delay: 1250 }
       ];
 
