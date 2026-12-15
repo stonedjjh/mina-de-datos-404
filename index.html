@@ -1,0 +1,776 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ERROR 404 :: mina-de-datos-404</title>
+  <style>
+    :root {
+      --bg: #0b0f14;
+      --surface: #131922;
+      --surface-2: #1a2230;
+      --border: #2a3547;
+      --text: #e6edf3;
+      --muted: #8b949e;
+      --red: #ff5555;
+      --red-soft: rgba(255, 85, 85, 0.14);
+      --green: #3fb950;
+      --green-soft: rgba(63, 185, 80, 0.14);
+      --amber: #e3a008;
+      --amber-soft: rgba(227, 160, 8, 0.15);
+      --cyan: #58a6ff;
+      --purple: #d2a8ff;
+      --string: #a5d6ff;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      --sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at 20% 0%, rgba(255, 85, 85, 0.12), transparent 45%),
+        radial-gradient(circle at 80% 100%, rgba(227, 160, 8, 0.1), transparent 45%),
+        var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      line-height: 1.5;
+      padding: 16px 12px 40px;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      overflow-x: hidden;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 680px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .terminal {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+    }
+
+    .terminal-bar {
+      background: var(--surface-2);
+      border-bottom: 1px solid var(--border);
+      padding: 11px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .dots {
+      display: flex;
+      gap: 7px;
+      align-items: center;
+    }
+
+    .dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+    }
+    .dot.red { background: #ff5f56; }
+    .dot.yellow { background: #ffbd2e; }
+    .dot.green { background: #27c93f; }
+
+    .bar-title {
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .status-pill {
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--red);
+      color: var(--red);
+      background: var(--red-soft);
+      white-space: nowrap;
+      transition: all 0.3s ease;
+    }
+
+    .status-pill.ok {
+      border-color: var(--green);
+      color: var(--green);
+      background: var(--green-soft);
+    }
+
+    .terminal-body {
+      padding: 18px 16px 22px;
+    }
+
+    .error-banner {
+      border: 1px solid rgba(255, 85, 85, 0.45);
+      background: var(--red-soft);
+      border-radius: 10px;
+      padding: 14px;
+      margin-bottom: 16px;
+      transition: all 0.35s ease;
+    }
+
+    .error-banner.resolved {
+      border-color: rgba(63, 185, 80, 0.45);
+      background: var(--green-soft);
+    }
+
+    .error-code {
+      font-family: var(--mono);
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--red);
+      letter-spacing: 0.4px;
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .error-banner.resolved .error-code {
+      color: var(--green);
+    }
+
+    .error-desc {
+      font-size: 14px;
+      color: var(--text);
+    }
+
+    .boot-log {
+      font-family: var(--mono);
+      font-size: 12.5px;
+      color: var(--muted);
+      background: #0d1117;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 16px;
+      overflow-x: auto;
+    }
+
+    .boot-log p {
+      margin-bottom: 4px;
+    }
+
+    .boot-log p:last-child {
+      margin-bottom: 0;
+    }
+
+    .log-err { color: var(--red); }
+    .log-warn { color: var(--amber); }
+    .log-ok { color: var(--green); }
+    .log-info { color: var(--cyan); }
+
+    .section-label {
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .code-box {
+      background: #0d1117;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 12px;
+      margin-bottom: 16px;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    pre {
+      font-family: var(--mono);
+      font-size: 12.5px;
+      line-height: 1.65;
+      color: var(--text);
+      white-space: pre;
+    }
+
+    .kw { color: var(--purple); }
+    .tp { color: var(--cyan); }
+    .str { color: var(--string); }
+    .cm { color: #6e7681; font-style: italic; }
+    .num {
+      color: var(--amber);
+      font-weight: 700;
+      padding: 1px 5px;
+      border-radius: 4px;
+      background: var(--amber-soft);
+      transition: all 0.25s ease;
+    }
+    .num.ready {
+      color: var(--green);
+      background: var(--green-soft);
+    }
+
+    .highlight-line {
+      display: inline-block;
+      width: 100%;
+      border-radius: 4px;
+      transition: background 0.3s ease;
+    }
+
+    .highlight-line.pulse {
+      background: rgba(227, 160, 8, 0.16);
+    }
+
+    .highlight-line.success {
+      background: rgba(63, 185, 80, 0.14);
+    }
+
+    .meter-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+
+    .meter-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: var(--mono);
+      font-size: 12.5px;
+      margin-bottom: 8px;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 12px;
+      background: #0d1117;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 10px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #b45309, #f59e0b);
+      border-radius: 999px;
+      transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1), background 0.35s ease;
+    }
+
+    .progress-fill.full {
+      background: linear-gradient(90deg, #238636, #3fb950);
+    }
+
+    .live-console {
+      font-family: var(--mono);
+      font-size: 12.5px;
+      color: var(--amber);
+      min-height: 38px;
+      display: flex;
+      align-items: center;
+    }
+
+    .live-console.ok {
+      color: var(--green);
+    }
+
+    .actions {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+
+    button {
+      font-family: var(--mono);
+      font-size: 14px;
+      font-weight: 700;
+      border: none;
+      border-radius: 10px;
+      padding: 14px 16px;
+      cursor: pointer;
+      transition: transform 0.12s ease, opacity 0.2s ease, box-shadow 0.2s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      touch-action: manipulation;
+    }
+
+    button:active:not(:disabled) {
+      transform: scale(0.98);
+    }
+
+    .btn-coffee {
+      background: linear-gradient(135deg, #d97706, #b45309);
+      color: #fff;
+      box-shadow: 0 6px 20px rgba(217, 119, 6, 0.28);
+    }
+
+    .btn-coffee:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    .btn-run {
+      background: #21262d;
+      color: var(--muted);
+      border: 1px solid var(--border);
+      cursor: not-allowed;
+    }
+
+    .btn-run.unlocked {
+      background: linear-gradient(135deg, #2ea043, #238636);
+      color: #fff;
+      border-color: #3fb950;
+      cursor: pointer;
+      box-shadow: 0 0 0 0 rgba(63, 185, 80, 0.5);
+      animation: glow 1.6s infinite;
+    }
+
+    @keyframes glow {
+      0% { box-shadow: 0 0 0 0 rgba(63, 185, 80, 0.45); }
+      70% { box-shadow: 0 0 0 12px rgba(63, 185, 80, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(63, 185, 80, 0); }
+    }
+
+    .compile-panel {
+      display: none;
+      margin-top: 16px;
+      background: #0d1117;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      font-family: var(--mono);
+      font-size: 12.5px;
+    }
+
+    .compile-panel.show {
+      display: block;
+    }
+
+    .reward-section {
+      display: none;
+      margin-top: 18px;
+      border: 1px solid rgba(63, 185, 80, 0.5);
+      background: linear-gradient(180deg, rgba(63, 185, 80, 0.1), rgba(13, 17, 23, 0.95));
+      border-radius: 12px;
+      padding: 16px;
+      text-align: center;
+      animation: fadeUp 0.5s ease forwards;
+    }
+
+    .reward-section.show {
+      display: block;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .reward-badge {
+      display: inline-block;
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--green);
+      background: var(--green-soft);
+      border: 1px solid rgba(63, 185, 80, 0.45);
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+
+    .reward-title {
+      font-size: 20px;
+      font-weight: 800;
+      margin-bottom: 6px;
+      color: #fff;
+    }
+
+    .reward-quote {
+      font-family: var(--mono);
+      font-size: 13px;
+      color: var(--amber);
+      margin-bottom: 14px;
+    }
+
+    .reward-img-wrap {
+      background: #0d1117;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px;
+      margin-bottom: 14px;
+    }
+
+    .reward-img-wrap img {
+      width: 100%;
+      height: auto;
+      display: block;
+      border-radius: 6px;
+    }
+
+    .reward-note {
+      font-size: 14px;
+      color: var(--text);
+      margin-bottom: 16px;
+    }
+
+    .reward-links {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .btn-link {
+      display: block;
+      text-decoration: none;
+      font-family: var(--mono);
+      font-size: 13px;
+      font-weight: 700;
+      padding: 12px 14px;
+      border-radius: 10px;
+      background: var(--surface-2);
+      color: var(--cyan);
+      border: 1px solid var(--border);
+    }
+
+    .btn-reset {
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid var(--border);
+      font-size: 12.5px;
+      padding: 10px 14px;
+    }
+
+    .cursor {
+      display: inline-block;
+      width: 8px;
+      height: 14px;
+      background: var(--cyan);
+      vertical-align: middle;
+      margin-left: 4px;
+      animation: blink 1s step-end infinite;
+    }
+
+    @keyframes blink {
+      50% { opacity: 0; }
+    }
+
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 10;
+    }
+
+    @media (min-width: 520px) {
+      body { padding: 28px 18px 50px; }
+      .terminal-body { padding: 22px 22px 26px; }
+      .actions { grid-template-columns: 1fr 1fr; }
+      pre { font-size: 13px; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="confetti-canvas"></canvas>
+
+  <main class="container">
+    <section class="terminal" aria-label="Terminal de recuperación de regalo">
+      <header class="terminal-bar">
+        <div class="dots" aria-hidden="true">
+          <span class="dot red"></span>
+          <span class="dot yellow"></span>
+          <span class="dot green"></span>
+        </div>
+        <div class="bar-title">mina-de-datos-404 — OperacionCafe.java</div>
+        <div id="statusPill" class="status-pill">HTTP 404</div>
+      </header>
+
+      <div class="terminal-body">
+        <div id="errorBanner" class="error-banner">
+          <div id="errorCode" class="error-code">
+            <span>✖ ERROR 404: CAFFEINE_UNDERFLOW_EXCEPTION</span>
+          </div>
+          <p id="errorDesc" class="error-desc">
+            No se pudo descargar el diseño de tu regalo. Los 7 enanos detuvieron la mina por niveles críticos de cafeína en el servidor.
+          </p>
+        </div>
+
+        <div class="boot-log" role="status">
+          <p><span class="log-info">$</span> curl -X GET https://mina-de-datos-404/regalo</p>
+          <p class="log-err">[ERROR] Descarga fallida: activo bloqueado por falta de café.</p>
+          <p class="log-warn">[PISTA] El 8vo enano despistado dejó la solución en el código fuente.</p>
+          <p><span class="log-info">$</span> cat OperacionCafe.java<span class="cursor" aria-hidden="true"></span></p>
+        </div>
+
+        <div class="section-label">
+          <span>📄 OperacionCafe.java</span>
+          <span id="debugHint">Estado: Bug detectado</span>
+        </div>
+
+        <div class="code-box">
+<pre><code><span class="kw">public class</span> <span class="tp">OperacionCafe</span> {
+  <span class="kw">public static void</span> main(<span class="tp">String</span>[] args) {
+    <span class="tp">String</span>[] enanos = {
+      <span class="str">"Sabio"</span>, <span class="str">"Gruñón"</span>, <span class="str">"Feliz"</span>, <span class="str">"Dormilón"</span>,
+      <span class="str">"Tímido"</span>, <span class="str">"Mocoso"</span>, <span class="str">"Tontín"</span>
+    };
+<span id="coffeeLine" class="highlight-line">    <span class="kw">int</span> tazasDeCafe = <span id="coffeeVar" class="num">0</span>; <span class="cm">// &lt;-- BUG: necesita mínimo 3</span></span>
+    <span class="kw">boolean</span> cantandoEnLaOficina = <span class="kw">true</span>;
+
+<span id="ifLine" class="highlight-line">    <span class="kw">if</span> (tazasDeCafe &gt;= 3 &amp;&amp; cantandoEnLaOficina) {</span>
+      <span class="tp">String</span> elegido = enanos[6];
+      <span class="tp">System</span>.out.println(<span class="str">"¡Daniel, Daniel, vamos a tomar café!"</span>);
+      recuperarActivo(<span class="str">"recompensa_final.webp"</span>);
+    } <span class="kw">else</span> {
+      <span class="kw">throw new</span> <span class="tp">SinCafeException</span>(<span class="str">"404: Regalo no encontrado"</span>);
+    }
+  }
+}</code></pre>
+        </div>
+
+        <div class="meter-card">
+          <div class="meter-header">
+            <span>☕ Nivel de cafeína del servidor</span>
+            <strong id="meterCount">0 / 3 tazas</strong>
+          </div>
+          <div class="progress-track" aria-hidden="true">
+            <div id="progressFill" class="progress-fill"></div>
+          </div>
+          <div id="liveConsole" class="live-console">
+            &gt; Depura la variable tazasDeCafe para desbloquear la compilación...
+          </div>
+        </div>
+
+        <div class="actions">
+          <button id="btnCoffee" class="btn-coffee" type="button">
+            ☕ Servir café (tazasDeCafe++)
+          </button>
+          <button id="btnRun" class="btn-run" type="button" disabled>
+            ▶ Ejecutar OperacionCafe
+          </button>
+        </div>
+
+        <div id="compilePanel" class="compile-panel" aria-live="polite"></div>
+
+        <section id="rewardSection" class="reward-section" aria-live="polite">
+          <div class="reward-badge">✓ HTTP 200 OK :: ACTIVO RECUPERADO</div>
+          <h1 class="reward-title">¡Compilación exitosa! 🎉</h1>
+          <p class="reward-quote">
+            Alerta: Tontín dice: "¡Daniel, Daniel, vamos a tomar café!" ☕🎶
+          </p>
+
+          <div class="reward-img-wrap">
+            <img id="rewardImg" alt="Diseño de la recompensa final de Amigo Secreto" />
+          </div>
+
+          <p class="reward-note">
+            El servidor por fin descargó tu regalo... aunque técnicamente sigue siendo un <strong>Error 404</strong> 😄🎄<br />
+            ¡Que nunca falten las risas, las canciones de la mina ni el café en la oficina! <strong>¡Feliz Amigo Secreto!</strong>
+          </p>
+
+          <div class="reward-links">
+            <a class="btn-link" href="./recompensa_final.webp" target="_blank" rel="noopener">
+              🔍 Abrir / descargar imagen en tamaño completo
+            </a>
+            <button id="btnReset" class="btn-reset" type="button">
+              ↺ Reiniciar reto (para mostrarle a la oficina)
+            </button>
+          </div>
+        </section>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const TARGET_CUPS = 3;
+    let cups = 0;
+    let compiled = false;
+
+    const coffeeVar = document.getElementById("coffeeVar");
+    const coffeeLine = document.getElementById("coffeeLine");
+    const ifLine = document.getElementById("ifLine");
+    const meterCount = document.getElementById("meterCount");
+    const progressFill = document.getElementById("progressFill");
+    const liveConsole = document.getElementById("liveConsole");
+    const btnCoffee = document.getElementById("btnCoffee");
+    const btnRun = document.getElementById("btnRun");
+    const compilePanel = document.getElementById("compilePanel");
+    const rewardSection = document.getElementById("rewardSection");
+    const rewardImg = document.getElementById("rewardImg");
+    const statusPill = document.getElementById("statusPill");
+    const errorBanner = document.getElementById("errorBanner");
+    const errorCode = document.getElementById("errorCode");
+    const errorDesc = document.getElementById("errorDesc");
+    const debugHint = document.getElementById("debugHint");
+    const btnReset = document.getElementById("btnReset");
+
+    const cupMessages = [
+      "> Depura la variable tazasDeCafe para desbloquear la compilación...",
+      "> [1/3] Primera taza servida... todavía anda medio dormido buscando dónde dejó el vaso.",
+      "> [2/3] Segunda taza... ya empezó a cantar canciones de Blancanieves por los pasillos. ¡Una más!",
+      "> [3/3] ¡Nivel óptimo de cafeína alcanzado! Ya puedes ejecutar OperacionCafe."
+    ];
+
+    btnCoffee.addEventListener("click", () => {
+      if (cups >= TARGET_CUPS || compiled) return;
+
+      cups += 1;
+      coffeeVar.textContent = cups;
+      meterCount.textContent = `${cups} / ${TARGET_CUPS} tazas`;
+      progressFill.style.width = `${(cups / TARGET_CUPS) * 100}%`;
+      liveConsole.textContent = cupMessages[cups];
+
+      coffeeLine.classList.remove("pulse");
+      void coffeeLine.offsetWidth;
+      coffeeLine.classList.add("pulse");
+
+      if (cups === TARGET_CUPS) {
+        coffeeVar.classList.add("ready");
+        ifLine.classList.add("success");
+        progressFill.classList.add("full");
+        liveConsole.classList.add("ok");
+        debugHint.textContent = "Estado: Listo para compilar";
+        btnCoffee.disabled = true;
+        btnCoffee.textContent = "☕ Cafeína al 100%";
+        btnRun.disabled = false;
+        btnRun.classList.add("unlocked");
+      }
+    });
+
+    btnRun.addEventListener("click", () => {
+      if (cups < TARGET_CUPS || compiled) return;
+      compiled = true;
+      btnRun.disabled = true;
+      btnRun.classList.remove("unlocked");
+      btnRun.textContent = "⏳ Compilando...";
+
+      compilePanel.classList.add("show");
+      compilePanel.innerHTML = "";
+
+      const steps = [
+        { text: "$ javac OperacionCafe.java", cls: "log-info", delay: 100 },
+        { text: "$ java OperacionCafe", cls: "log-info", delay: 450 },
+        { text: "> Alerta: Tontín dice: '¡Daniel, Daniel, vamos a tomar café!'", cls: "log-warn", delay: 850 },
+        { text: "> Recuperando activo desde la mina... 100% [OK]", cls: "log-ok", delay: 1250 }
+      ];
+
+      steps.forEach((step) => {
+        setTimeout(() => {
+          const p = document.createElement("p");
+          p.className = step.cls;
+          p.textContent = step.text;
+          compilePanel.appendChild(p);
+        }, step.delay);
+      });
+
+      setTimeout(() => {
+        statusPill.textContent = "HTTP 200";
+        statusPill.classList.add("ok");
+        errorBanner.classList.add("resolved");
+        errorCode.innerHTML = "<span>✔ BUILD SUCCESSFUL :: REGALO DESBLOQUEADO</span>";
+        errorDesc.textContent = "Los 7 enanos volvieron al trabajo y lograron rescatar la imagen del servidor.";
+        debugHint.textContent = "Estado: Resuelto";
+        btnRun.textContent = "✓ Ejecutado con éxito";
+
+        rewardImg.src = "./recompensa_final.webp";
+        rewardSection.classList.add("show");
+        rewardSection.scrollIntoView({ behavior: "smooth", block: "start" });
+        launchConfetti();
+      }, 1550);
+    });
+
+    btnReset.addEventListener("click", () => {
+      cups = 0;
+      compiled = false;
+      coffeeVar.textContent = "0";
+      coffeeVar.classList.remove("ready");
+      coffeeLine.classList.remove("pulse");
+      ifLine.classList.remove("success");
+      meterCount.textContent = "0 / 3 tazas";
+      progressFill.style.width = "0%";
+      progressFill.classList.remove("full");
+      liveConsole.textContent = cupMessages[0];
+      liveConsole.classList.remove("ok");
+      debugHint.textContent = "Estado: Bug detectado";
+      btnCoffee.disabled = false;
+      btnCoffee.textContent = "☕ Servir café (tazasDeCafe++)";
+      btnRun.disabled = true;
+      btnRun.classList.remove("unlocked");
+      btnRun.textContent = "▶ Ejecutar OperacionCafe";
+      compilePanel.classList.remove("show");
+      compilePanel.innerHTML = "";
+      rewardSection.classList.remove("show");
+      statusPill.textContent = "HTTP 404";
+      statusPill.classList.remove("ok");
+      errorBanner.classList.remove("resolved");
+      errorCode.innerHTML = "<span>✖ ERROR 404: CAFFEINE_UNDERFLOW_EXCEPTION</span>";
+      errorDesc.textContent = "No se pudo descargar el diseño de tu regalo. Los 7 enanos detuvieron la mina por niveles críticos de cafeína en el servidor.";
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+
+    function launchConfetti() {
+      const canvas = document.getElementById("confetti-canvas");
+      const ctx = canvas.getContext("2d");
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+
+      const colors = ["#ff5555", "#3fb950", "#f59e0b", "#58a6ff", "#ffffff"];
+      const particles = Array.from({ length: 85 }, () => ({
+        x: Math.random() * canvas.width,
+        y: -20 - Math.random() * 140,
+        size: 5 + Math.random() * 6,
+        vx: (Math.random() - 0.5) * 4,
+        vy: 2.5 + Math.random() * 4,
+        rot: Math.random() * Math.PI * 2,
+        vrot: (Math.random() - 0.5) * 0.2,
+        color: colors[Math.floor(Math.random() * colors.length)]
+      }));
+
+      let frames = 0;
+      function draw() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        particles.forEach((p) => {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.rot += p.vrot;
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.rot);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.6);
+          ctx.restore();
+        });
+        frames += 1;
+        if (frames < 150) {
+          requestAnimationFrame(draw);
+        } else {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
+      }
+      draw();
+    }
+  </script>
+</body>
+</html>
