@@ -119,6 +119,50 @@
       padding: 18px 16px 22px;
     }
 
+    .audio-notice {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--amber-soft);
+      border: 1px solid rgba(227, 160, 8, 0.5);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 14px;
+      font-size: 13px;
+      color: var(--text);
+      transition: all 0.3s ease;
+    }
+
+    .audio-notice.ready {
+      background: var(--green-soft);
+      border-color: rgba(63, 185, 80, 0.45);
+    }
+
+    .audio-notice-text {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      line-height: 1.35;
+    }
+
+    .btn-audio-toggle {
+      width: auto;
+      flex-shrink: 0;
+      padding: 7px 11px;
+      font-size: 11.5px;
+      border-radius: 8px;
+      background: rgba(227, 160, 8, 0.22);
+      color: #fde68a;
+      border: 1px solid rgba(227, 160, 8, 0.55);
+    }
+
+    .audio-notice.ready .btn-audio-toggle {
+      background: rgba(63, 185, 80, 0.2);
+      color: #86efac;
+      border-color: rgba(63, 185, 80, 0.55);
+    }
+
     .error-banner {
       border: 1px solid rgba(255, 85, 85, 0.45);
       background: var(--red-soft);
@@ -508,6 +552,16 @@
       </header>
 
       <div class="terminal-body">
+        <div id="audioNotice" class="audio-notice" role="note">
+          <div class="audio-notice-text">
+            <span aria-hidden="true">🔊</span>
+            <span id="audioNoticeText"><strong>¡Activa el audio!</strong> Sube el volumen antes de depurar el código.</span>
+          </div>
+          <button id="btnEnableAudio" class="btn-audio-toggle" type="button">
+            Activar
+          </button>
+        </div>
+
         <div id="errorBanner" class="error-banner">
           <div id="errorCode" class="error-code">
             <span>✖ ERROR 404: CAFFEINE_UNDERFLOW_EXCEPTION</span>
@@ -594,6 +648,9 @@
             <a class="btn-link" href="./recompensa_final.webp" target="_blank" rel="noopener">
               🔍 Abrir / descargar imagen en tamaño completo
             </a>
+            <button id="btnReplaySound" class="btn-reset" type="button">
+              🔔 Sonar caja registradora otra vez (KA-CHING!)
+            </button>
             <button id="btnReset" class="btn-reset" type="button">
               ↺ Reiniciar reto (para mostrarle a la oficina)
             </button>
@@ -607,6 +664,7 @@
     const TARGET_CUPS = 3;
     let cups = 0;
     let compiled = false;
+    let audioCtx = null;
 
     const coffeeVar = document.getElementById("coffeeVar");
     const coffeeLine = document.getElementById("coffeeLine");
@@ -625,6 +683,201 @@
     const errorDesc = document.getElementById("errorDesc");
     const debugHint = document.getElementById("debugHint");
     const btnReset = document.getElementById("btnReset");
+    const audioNotice = document.getElementById("audioNotice");
+    const audioNoticeText = document.getElementById("audioNoticeText");
+    const btnEnableAudio = document.getElementById("btnEnableAudio");
+    const btnReplaySound = document.getElementById("btnReplaySound");
+
+    function unlockAudio() {
+      try {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContextClass) return null;
+        if (!audioCtx) {
+          audioCtx = new AudioContextClass();
+        }
+        if (audioCtx.state === "suspended") {
+          audioCtx.resume();
+        }
+        // Buffer silencioso de 1 sample para desbloquear audio en iOS Safari
+        const silentBuffer = audioCtx.createBuffer(1, 1, 22050);
+        const src = audioCtx.createBufferSource();
+        src.buffer = silentBuffer;
+        src.connect(audioCtx.destination);
+        src.start(0);
+
+        audioNotice.classList.add("ready");
+        audioNoticeText.innerHTML = "<strong>Audio activado.</strong> Asegúrate de tener el volumen arriba.";
+        btnEnableAudio.textContent = "✓ Listo";
+        return audioCtx;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function createNoiseBuffer(ctx, durationSeconds) {
+      const length = Math.floor(ctx.sampleRate * durationSeconds);
+      const buffer = ctx.createBuffer(1, length, ctx.sampleRate);
+      const data = buffer.getChannelData(0);
+      for (let i = 0; i < length; i++) {
+        data[i] = Math.random() * 2 - 1;
+      }
+      return buffer;
+    }
+
+    function playCashRegisterSound() {
+      const ctx = unlockAudio();
+      if (!ctx) return;
+
+      const now = ctx.currentTime;
+      const master = ctx.createGain();
+      master.gain.setValueAtTime(0.85, now);
+      master.connect(ctx.destination);
+
+      // FASE 1: "KA-" (Mecanismo metálico + deslizamiento del cajón)
+      // 1a. Golpe seco de la palanca
+      const latchNoise = ctx.createBufferSource();
+      latchNoise.buffer = createNoiseBuffer(ctx, 0.06);
+      const latchFilter = ctx.createBiquadFilter();
+      latchFilter.type = "bandpass";
+      latchFilter.frequency.setValueAtTime(1900, now);
+      latchFilter.Q.setValueAtTime(2.2, now);
+      const latchGain = ctx.createGain();
+      latchGain.gain.setValueAtTime(0.5, now);
+      latchGain.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
+      latchNoise.connect(latchFilter);
+      latchFilter.connect(latchGain);
+      latchGain.connect(master);
+      latchNoise.start(now);
+
+      // 1b. Golpe mecánico grave del pestillo
+      const thumpOsc = ctx.createOscillator();
+      const thumpGain = ctx.createGain();
+      thumpOsc.type = "triangle";
+      thumpOsc.frequency.setValueAtTime(230, now);
+      thumpOsc.frequency.exponentialRampToValueAtTime(82, now + 0.065);
+      thumpGain.gain.setValueAtTime(0.32, now);
+      thumpGain.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
+      thumpOsc.connect(thumpGain);
+      thumpGain.connect(master);
+      thumpOsc.start(now);
+      thumpOsc.stop(now + 0.075);
+
+      // 1c. Deslizamiento metálico del cajón
+      const slideTime = now + 0.04;
+      const slideNoise = ctx.createBufferSource();
+      slideNoise.buffer = createNoiseBuffer(ctx, 0.11);
+      const slideFilter = ctx.createBiquadFilter();
+      slideFilter.type = "bandpass";
+      slideFilter.frequency.setValueAtTime(3400, slideTime);
+      slideFilter.frequency.exponentialRampToValueAtTime(1450, slideTime + 0.095);
+      slideFilter.Q.setValueAtTime(3.0, slideTime);
+      const slideGain = ctx.createGain();
+      slideGain.gain.setValueAtTime(0.24, slideTime);
+      slideGain.gain.exponentialRampToValueAtTime(0.001, slideTime + 0.1);
+      slideNoise.connect(slideFilter);
+      slideFilter.connect(slideGain);
+      slideGain.connect(master);
+      slideNoise.start(slideTime);
+
+      // 1d. Segundo clic metálico justo antes de la campana
+      const clickTime = now + 0.105;
+      const clickNoise = ctx.createBufferSource();
+      clickNoise.buffer = createNoiseBuffer(ctx, 0.03);
+      const clickFilter = ctx.createBiquadFilter();
+      clickFilter.type = "highpass";
+      clickFilter.frequency.setValueAtTime(3200, clickTime);
+      const clickGain = ctx.createGain();
+      clickGain.gain.setValueAtTime(0.35, clickTime);
+      clickGain.gain.exponentialRampToValueAtTime(0.001, clickTime + 0.025);
+      clickNoise.connect(clickFilter);
+      clickFilter.connect(clickGain);
+      clickGain.connect(master);
+      clickNoise.start(clickTime);
+
+      // FASE 2: "-CHING!" (Campana clásica de bronce + tintineo de monedas)
+      const bellTime = now + 0.135;
+
+      // Golpe del martillo contra la campana
+      const strikeNoise = ctx.createBufferSource();
+      strikeNoise.buffer = createNoiseBuffer(ctx, 0.015);
+      const strikeFilter = ctx.createBiquadFilter();
+      strikeFilter.type = "highpass";
+      strikeFilter.frequency.setValueAtTime(4800, bellTime);
+      const strikeGain = ctx.createGain();
+      strikeGain.gain.setValueAtTime(0.4, bellTime);
+      strikeGain.gain.exponentialRampToValueAtTime(0.001, bellTime + 0.014);
+      strikeNoise.connect(strikeFilter);
+      strikeFilter.connect(strikeGain);
+      strikeGain.connect(master);
+      strikeNoise.start(bellTime);
+
+      // Armónicos característicos de campana de caja registradora
+      const partials = [
+        { freq: 2093.0, amp: 0.42, decay: 1.55 },
+        { freq: 2793.8, amp: 0.26, decay: 1.25 },
+        { freq: 4186.0, amp: 0.24, decay: 1.0 },
+        { freq: 5587.7, amp: 0.13, decay: 0.7 },
+        { freq: 6644.9, amp: 0.08, decay: 0.45 }
+      ];
+
+      partials.forEach(({ freq, amp, decay }) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(freq, bellTime);
+        gain.gain.setValueAtTime(0.0001, bellTime);
+        gain.gain.linearRampToValueAtTime(amp, bellTime + 0.003);
+        gain.gain.exponentialRampToValueAtTime(0.0001, bellTime + decay);
+        osc.connect(gain);
+        gain.connect(master);
+        osc.start(bellTime);
+        osc.stop(bellTime + decay + 0.05);
+      });
+
+      // Tintineo sutil de monedas cayendo
+      [
+        { offset: 0.085, freq: 4860 },
+        { offset: 0.155, freq: 5420 }
+      ].forEach(({ offset, freq }) => {
+        const t = bellTime + offset;
+        const coinOsc = ctx.createOscillator();
+        const coinGain = ctx.createGain();
+        coinOsc.type = "sine";
+        coinOsc.frequency.setValueAtTime(freq, t);
+        coinGain.gain.setValueAtTime(0.075, t);
+        coinGain.gain.exponentialRampToValueAtTime(0.0001, t + 0.14);
+        coinOsc.connect(coinGain);
+        coinGain.connect(master);
+        coinOsc.start(t);
+        coinOsc.stop(t + 0.16);
+      });
+    }
+
+    function playCoffeeClick() {
+      const ctx = unlockAudio();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(520 + cups * 120, now);
+      osc.frequency.exponentialRampToValueAtTime(760 + cups * 140, now + 0.07);
+      gain.gain.setValueAtTime(0.12, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.09);
+    }
+
+    btnEnableAudio.addEventListener("click", () => {
+      unlockAudio();
+      playCoffeeClick();
+    });
+
+    btnReplaySound.addEventListener("click", () => {
+      playCashRegisterSound();
+    });
 
     const cupMessages = [
       "> Depura la variable tazasDeCafe para desbloquear la compilación...",
@@ -637,6 +890,7 @@
       if (cups >= TARGET_CUPS || compiled) return;
 
       cups += 1;
+      playCoffeeClick();
       coffeeVar.textContent = cups;
       meterCount.textContent = `${cups} / ${TARGET_CUPS} tazas`;
       progressFill.style.width = `${(cups / TARGET_CUPS) * 100}%`;
@@ -661,6 +915,7 @@
 
     btnRun.addEventListener("click", () => {
       if (cups < TARGET_CUPS || compiled) return;
+      unlockAudio();
       compiled = true;
       btnRun.disabled = true;
       btnRun.classList.remove("unlocked");
@@ -673,7 +928,7 @@
         { text: "$ javac OperacionCafe.java", cls: "log-info", delay: 100 },
         { text: "$ java OperacionCafe", cls: "log-info", delay: 450 },
         { text: "> Alerta: Tontín dice: '¡Daniel, Daniel, vamos a tomar café!'", cls: "log-warn", delay: 850 },
-        { text: "> Recuperando activo desde la mina... 100% [OK]", cls: "log-ok", delay: 1250 }
+        { text: "> Módulo CajaRegistradora: *KA-CHING!* 💵🔔 [100% OK]", cls: "log-ok", delay: 1250 }
       ];
 
       steps.forEach((step) => {
@@ -686,11 +941,12 @@
       });
 
       setTimeout(() => {
+        playCashRegisterSound();
         statusPill.textContent = "HTTP 200";
         statusPill.classList.add("ok");
         errorBanner.classList.add("resolved");
         errorCode.innerHTML = "<span>✔ BUILD SUCCESSFUL :: REGALO DESBLOQUEADO</span>";
-        errorDesc.textContent = "Los 7 enanos volvieron al trabajo y lograron rescatar la imagen del servidor.";
+        errorDesc.textContent = "Los 7 enanos volvieron al trabajo y abrieron la caja registradora para rescatar tu imagen.";
         debugHint.textContent = "Estado: Resuelto";
         btnRun.textContent = "✓ Ejecutado con éxito";
 
